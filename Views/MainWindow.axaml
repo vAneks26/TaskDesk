@@ -1,20 +1,52 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:TaskDesk.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:models="clr-namespace:TaskDesk.Models"
         x:Class="TaskDesk.Views.MainWindow"
-        x:DataType="vm:MainWindowViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="TaskDesk">
+        x:CompileBindings="False"
+        Title="TaskDesk"
+        Width="600"
+        Height="450">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainWindowViewModel/>
-    </Design.DataContext>
+    <StackPanel Margin="20" Spacing="12">
+        <TextBlock Text="TaskDesk"
+                   FontSize="28"
+                   FontWeight="Bold" />
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Text="Менеджер задач на C# + SQLite"
+                   FontSize="14" />
 
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBox Width="400"
+                     PlaceholderText="Введите задачу"
+                     Text="{Binding NewTaskTitle}" />
+
+            <Button Content="Добавить"
+                    Command="{Binding AddTaskCommand}" />
+        </StackPanel>
+
+        <ListBox ItemsSource="{Binding Tasks}">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="models:TaskItem">
+                    <Grid ColumnDefinitions="*,Auto,Auto"
+                          Margin="0,4">
+
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding Title}" />
+
+                        <Button Grid.Column="1"
+                                Content="✓"
+                                Command="{Binding DataContext.ToggleCompletedCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}" />
+
+                        <Button Grid.Column="2"
+                                Content="Удалить"
+                                Margin="8,0,0,0"
+                                Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}" />
+
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </StackPanel>
 </Window>
